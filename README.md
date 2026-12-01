@@ -202,3 +202,14 @@ The tests cover:
 ---
 
 *This project is developed as an exploration of intelligent decision-making and human-computer interaction through a classic strategic game.*
+
+
+---
+
+**Basmala Hussein**  
+*A Future Computer Vision Researcher*
+
+Software Industry & Multimedia Student  
+Faculty of Science, Alexandria University
+
+[GitHub](https://github.com/BasmalaHussein12)
