@@ -328,11 +328,3 @@ Faculty of Science, Alexandria University
 ---
 
 *Built with curiosity, experimentation, and a passion for Computer Vision and Intelligent Systems.*
-
-**Basmala Hussein**  
-*A Future Computer Vision Researcher*
-
-Software Industry & Multimedia Student  
-Faculty of Science, Alexandria University
-
-[GitHub](https://github.com/BasmalaHussein12)
