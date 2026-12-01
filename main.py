@@ -1,23 +1,21 @@
 
-from game_logic import determine_winner, get_payoff
+"""
+Main entry point for Rock Paper Scissors.
+"""
 
-# Test cases
+import tkinter as tk
 
-tests = [
-    ("rock", "scissors"),
-    ("paper", "rock"),
-    ("scissors", "paper"),
-    ("rock", "rock"),
-    ("paper", "scissors")
-]
+from ui import SmartRPSApp
 
-for human, ai in tests:
 
-    winner = determine_winner(human, ai)
-    payoff = get_payoff(human, ai)
+def main():
 
-    print("------------------------")
-    print("Human:", human)
-    print("AI:", ai)
-    print("Winner:", winner)
-    print("Payoff:", payoff)
+    root = tk.Tk()
+
+    app = SmartRPSApp(root)
+
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
