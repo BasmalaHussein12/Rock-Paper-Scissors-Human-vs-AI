@@ -4,6 +4,8 @@ import mediapipe as mp
 import time
 from pathlib import Path
 
+from gesture_detector import classify_gesture
+
 
 def main():
     # Locate the hand detection model
@@ -64,7 +66,7 @@ def main():
                 data=rgb_frame
             )
 
-            # Detect hands in video frame
+            # Detect hand
             timestamp_ms = int(time.monotonic() * 1000)
 
             result = detector.detect_for_video(
@@ -89,13 +91,13 @@ def main():
                         x2 = int(hand[end].x * width)
                         y2 = int(hand[end].y * height)
 
-                    cv2.line(
-                       frame,
-                       (x1, y1),
-                       (x2, y2),
-                       (0, 255, 0),
-                        2
-                   )
+                        cv2.line(
+                            frame,
+                            (x1, y1),
+                            (x2, y2),
+                            (0, 255, 0),
+                            2
+                        )
 
                     # Draw hand landmarks
                     for landmark in hand:
@@ -109,6 +111,19 @@ def main():
                             (255, 0, 255),
                             -1
                         )
+
+                    # Recognize hand gesture
+                    gesture = classify_gesture(hand)
+
+                    cv2.putText(
+                        frame,
+                        f"Gesture: {gesture.upper()}",
+                        (20, 85),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        1,
+                        (255, 255, 0),
+                        2
+                    )
 
                 cv2.putText(
                     frame,
