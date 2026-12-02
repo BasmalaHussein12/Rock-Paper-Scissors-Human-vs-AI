@@ -519,4 +519,5 @@ The broader goal is to understand how an agent can learn from limited observatio
 *Aspiring Applied AI Researcher*
 
 Software Industry & Multimedia Student
+
 Faculty of Science, Alexandria University
