@@ -506,4 +506,5 @@ python -m unittest discover -s tests -v
 Aspiring Applied AI Researcher
 
 Software Industry & Multimedia Student
+
 Faculty of Science, Alexandria University
