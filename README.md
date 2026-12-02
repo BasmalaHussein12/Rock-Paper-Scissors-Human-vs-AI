@@ -1,235 +1,434 @@
-# Mind Reader: Adaptive Rock Paper Scissors
+# Mind Reader: Adaptive Rock-Paper-Scissors
 
-### A Computer Vision-Based Human–AI Game with Opponent Modeling and Game-Theoretic Adaptation
+### A Computer Vision and Intelligent Decision-Making Project
 
-**Mind Reader** is an interactive Rock Paper Scissors project that combines Computer Vision, Artificial Intelligence, and Game Theory.
+**Mind Reader** is a Human vs AI Rock-Paper-Scissors game that explores how an intelligent agent can model an opponent's behavior, predict future actions, and make adaptive decisions under uncertainty.
 
-The project started as a webcam-based hand gesture game and gradually evolved into an adaptive AI system that analyzes player behavior, learns from previous moves, and adjusts its strategy.
+The project combines real-time hand gesture recognition using Computer Vision with bounded-memory opponent modeling and game-theoretic decision-making.
 
-The main objective is to investigate whether bounded-memory opponent modeling can improve an AI agent's performance against players with predictable strategies while maintaining robustness against unpredictable opponents.
+Rather than building a computer that simply plays randomly, the goal is to investigate whether an AI agent can recognize behavioral patterns, adapt its strategy, and remain robust against unpredictable opponents.
 
 ---
 
-## Development Journey
+## 1. Project Evolution
 
-The project was developed incrementally through three main stages.
+The project evolved through three main stages, each introducing a new level of intelligence and interaction.
 
-### Phase 1 — Interactive Game Interface
+### Phase 1 — Interactive Game and Random AI
 
-The first stage focused on building the game experience.
+The project initially started as a simple Rock-Paper-Scissors game.
 
-- Created the Rock Paper Scissors game logic.
-- Implemented human-versus-AI gameplay.
-- Added score tracking for both players.
-- Added round results and game controls.
-- Implemented a Random AI Agent as the initial opponent.
+- Users selected Rock, Paper, or Scissors through a graphical interface.
+- The computer selected its move randomly.
+- The game determined the winner and maintained the score.
 
-The goal was to establish a working game before introducing Computer Vision and more advanced AI strategies.
+The initial AI used a uniform random strategy:
+
+[
+P(Rock)=P(Paper)=P(Scissors)=\frac{1}{3}
+]
+
+This implementation became the **Random Baseline**, which serves as a reference point for evaluating more advanced agents.
 
 ### Phase 2 — Computer Vision and Hand Gesture Recognition
 
-The second stage introduced real-time interaction through the webcam.
+The next step was to replace manual input with real-time hand gesture recognition.
 
-**Technologies:**
-- OpenCV
-- MediaPipe Hand Landmarker
+The system uses:
 
-The system uses MediaPipe to detect 21 hand landmarks and analyzes finger positions to classify three gestures:
+- **OpenCV:** Captures webcam frames and handles real-time video processing.
+- **MediaPipe:** Detects the hand and extracts its 21 landmarks.
+- **Gesture Classification:** Uses landmark positions to classify hand gestures into Rock, Paper, or Scissors.
 
-- Rock
-- Paper
-- Scissors
+This introduced a Computer Vision component, allowing users to interact with the game naturally through hand movements.
 
-OpenCV handles webcam input and displays the detected hand landmarks and game interface.
+The vision system and the decision-making system are designed as separate components: the gesture detector identifies the human move, while the AI agent handles strategic decisions.
 
-This stage transformed the project from a keyboard-based game into a vision-based human–AI interaction system.
+### Phase 3 — Adaptive Intelligent Agent
 
-### Phase 3 — Adaptive AI and Opponent Modeling
+The most important evolution was moving beyond random decision-making.
 
-The third stage focuses on making the AI more intelligent.
+The project introduced an adaptive agent that attempts to understand the opponent's behavior using historical observations.
 
-Instead of relying only on random decisions, the agent maintains a temporary memory of the player's recent moves and uses statistical and sequential models to estimate future behavior.
+Instead of simply remembering previous moves, the agent uses those observations to estimate behavioral patterns and select its next action.
 
-#### 1. Bounded Opponent Memory
+This stage introduces:
 
-Implemented using Python's `deque`.
+- Bounded-memory opponent modeling.
+- Frequency-based probability estimation.
+- Markov-based transition modeling.
+- Game-theoretic decision-making.
+- Adaptive strategy selection.
 
-- Stores the latest 10 player moves by default.
-- Automatically removes older moves when the memory window is full.
-- Maintains session-only memory.
+The project therefore evolved from a simple interactive game into an experimental environment for studying intelligent decision-making.
 
-#### 2. Frequency-Based Prediction
+---
 
-Analyzes the frequency of the player's previous moves.
+## 2. Research Motivation
 
-Uses Laplace smoothing to avoid assigning zero probability to unseen moves.
+Human players do not always behave randomly.
 
-\[
-P(m)=\frac{count(m)+\alpha}{N+3\alpha}
-\]
+They may:
 
-#### 3. Markov Chain Model
+- Prefer certain moves.
+- Repeat recognizable patterns.
+- Change their strategy over time.
+- React to the AI's previous actions.
 
-Uses a first-order Markov model to estimate the next move based on the player's previous move.
+A purely random agent does not attempt to understand these behaviors.
 
-\[
-P(X_{t+1}=j\mid X_t=i)
-\]
+However, an agent that always exploits an observed pattern can become predictable itself.
 
-This allows the agent to identify recurring sequential patterns rather than relying only on overall move frequency.
+This creates an interesting decision-making problem:
 
-#### 4. Game-Theoretic Decision Making
+**How can an AI agent exploit predictable opponent behavior while maintaining robustness against unpredictable strategies?**
 
-The Game Theory Agent combines:
+The project investigates this problem through bounded-memory opponent modeling and game-theoretic adaptation.
 
-- Nash equilibrium-based exploration.
-- Best-response exploitation.
-- Randomized strategy selection.
+---
 
-The hybrid strategy is:
+## 3. Research Question
 
-\[
-p_{AI}=(1-\alpha)U+\alpha B
-\]
+> Can bounded-memory opponent modeling improve an AI agent's performance against non-uniform human strategies while maintaining robustness against unpredictable opponents?
+
+This question focuses on two main objectives:
+
+1. **Adaptability:** Can the agent improve its performance against opponents with recognizable behavioral patterns?
+2. **Robustness:** Can it avoid becoming excessively predictable or exploitable when facing random or changing strategies?
+
+### Research Objectives
+
+- Develop an intelligent agent that models opponent behavior using recent observations.
+- Investigate the effectiveness of frequency-based and Markov-based prediction.
+- Apply game-theoretic principles to balance exploitation and randomization.
+- Evaluate the effect of bounded memory on adaptation.
+- Compare the adaptive agent against simpler baseline strategies.
+- Study the agent's limitations against reactive and unpredictable opponents.
+
+---
+
+## 4. System Architecture
+
+The system is organized into independent components:
+
+```text
+                 HUMAN PLAYER
+                       |
+                       v
+                Webcam Input
+                       |
+                       v
+              OpenCV + MediaPipe
+                       |
+                       v
+              Gesture Detection
+                       |
+                       v
+              Human Move (R/P/S)
+                       |
+                       v
+              Game Environment
+                       |
+                       |
+       +---------------+----------------+
+       |                                |
+       v                                v
+  Human Move                       AI Agent
+                                        |
+                                        v
+                                 Opponent Memory
+                                        |
+                                        v
+                                Opponent Modeling
+                                  /           \
+                                 v             v
+                          Frequency Model  Markov Model
+                                 \             /
+                                  v           v
+                               Move Prediction
+                                        |
+                                        v
+                              Game-Theoretic
+                              Decision Making
+                                        |
+                                        v
+                                  AI Action
+                                        |
+                                        v
+                                Game Evaluation
+                                        |
+                                        v
+                                Memory Update
+```
+
+**Important design principle:** The AI must select its move before observing the opponent's current move. The current human move is only used to evaluate the round and update the model for future decisions.
+
+This prevents information leakage and ensures that the agent is actually predicting rather than reacting to information it has already observed.
+
+---
+
+## 5. Intelligent Agent Design
+
+The adaptive agent follows a perception–modeling–decision–action workflow.
+
+### 5.1 Bounded Opponent Memory
+
+The agent stores a limited number of recent opponent moves.
+
+The current implementation uses a configurable sliding window, with a default size of 10 moves.
+
+A bounded-memory approach allows the agent to focus on recent behavior instead of relying indefinitely on old observations.
+
+This is particularly relevant when an opponent changes their strategy over time.
+
+### 5.2 Frequency Model
+
+The Frequency Model estimates the overall distribution of the opponent's moves.
+
+For example:
+
+| Move     | Observed Count |
+| -------- | -------------: |
+| Rock     |              6 |
+| Paper    |              3 |
+| Scissors |              1 |
+
+The model uses Laplace smoothing to avoid assigning zero probability to unseen moves:
+
+[
+\hat P(m)=
+\frac{count(m)+\alpha}
+{N+3\alpha}
+]
 
 Where:
 
-- \(U\) represents the uniform Nash equilibrium strategy.
-- \(B\) represents the best response to the estimated opponent distribution.
-- \(\alpha\) controls the degree of adaptation.
+- (count(m)) is the number of occurrences of move (m).
+- (N) is the total number of observed moves.
+- (\alpha) is the smoothing parameter.
 
-#### 5. Adaptive Agent
+### 5.3 Markov Model
 
-The Adaptive Agent coordinates the memory, prediction models, and Game Theory Agent.
+The Markov Model estimates the probability of the next move based on the most recent move.
 
-Its workflow:
+It uses first-order transition probabilities:
 
-1. Retrieve recent player moves.
-2. Generate frequency-based predictions.
-3. Generate Markov-based predictions.
-4. Combine the predictions.
-5. Estimate prediction confidence.
-6. Select an AI move using the hybrid strategy.
-7. Update memory after the round is completed.
+[
+\hat P(j\mid i)=
+\frac{N\_{ij}+\alpha}
+{\sum_k N\_{ik}+3\alpha}
+]
 
-The AI selects its move before observing the current opponent move to prevent information leakage.
+Where (N\_{ij}) represents the number of observed transitions from move (i) to move (j).
 
----
+This allows the agent to model sequential patterns rather than relying only on overall move frequencies.
 
-## System Architecture
+### 5.4 Combined Prediction
 
-```text
-Human Player
-     |
-     v
-Webcam Input
-     |
-     v
-OpenCV + MediaPipe
-     |
-     v
-Hand Gesture Recognition
-     |
-     v
-Game Logic
-     |
-     v
-Opponent Memory
-     |
-     +----------------------+
-     |                      |
-     v                      v
-Frequency Model        Markov Model
-     |                      |
-     +----------+-----------+
-                |
-                v
-       Adaptive Agent
-                |
-                v
-       Game Theory Agent
-                |
-                v
-       AI Move Selection
-                |
-                v
-       Game Outcome
-                |
-                v
-       Memory Update
-```
+The current implementation combines the two models:
+
+0.4P\_{frequency}
++
+0.6P\_{Markov}
+]
+
+For histories shorter than three moves, the agent currently relies on the Frequency Model.
+
+The combination weights are initial heuristic choices and should be evaluated experimentally rather than treated as universally optimal.
+
+### 5.5 Game-Theoretic Decision Making
+
+After estimating the opponent's move distribution, the agent chooses an action using a game-theoretic strategy.
+
+A purely exploitative strategy can become predictable. Therefore, the current implementation combines a uniform mixed strategy with a best response:
+
+[
+p\_{AI}=(1-\alpha)U+\alpha B
+]
+
+Where:
+
+- (U) is the uniform strategy, assigning probability (1/3) to each move.
+- (B) represents the best-response strategy against the estimated opponent distribution.
+- (\alpha) controls the degree of adaptation.
+
+The current adaptation parameter is based on a heuristic confidence estimate that considers sample size and probability concentration.
+
+It is not yet a statistically calibrated measure of prediction reliability.
 
 ---
 
-## Experimental Evaluation
+## 6. Experimental Evaluation
 
-To evaluate the adaptive strategy independently of webcam recognition, a simulation environment was developed.
+To evaluate the agent independently of human interaction, the project includes a simulation environment with different opponent strategies.
 
-The simulation allows the AI to play against different synthetic opponents.
+### Simulated Opponents
 
-### Synthetic Opponents
+| Opponent             | Behavior                                             |
+| -------------------- | ---------------------------------------------------- |
+| Random Opponent      | Selects moves uniformly at random.                   |
+| Rock-Biased Opponent | Prefers Rock with a probability of 70%.              |
+| Cyclic Opponent      | Repeats Rock → Paper → Scissors.                     |
+| Reactive Opponent    | Selects a move that counters the AI's previous move. |
 
-| Opponent | Strategy |
-|---|---|
-| Random Opponent | Selects moves uniformly at random |
-| Rock-Biased Opponent | Prefers Rock |
-| Cyclic Opponent | Repeats Rock → Paper → Scissors |
-| Reactive Opponent | Selects a counter to the AI's previous move |
+These opponents represent different behavioral patterns and allow the agent to be evaluated under controlled conditions.
 
 ### Evaluation Metrics
 
-- **Win Rate:** Percentage of rounds won by the AI.
-- **Draw Rate:** Percentage of tied rounds.
-- **Expected Payoff:** Average game-theoretic reward per round.
-
-\[
-E=\frac{W_{AI}-W_{Opponent}}{N}
-\]
-
-Where \(N\) is the total number of rounds.
+| Metric              | Purpose                                                        |
+| ------------------- | -------------------------------------------------------------- |
+| Win Rate            | Measures the percentage of rounds won by the AI.               |
+| Draw Rate           | Measures the frequency of draws.                               |
+| Expected Payoff     | Measures the average game payoff from the AI's perspective.    |
+| Prediction Accuracy | Measures how often the predicted opponent move is correct.     |
+| Adaptation Speed    | Measures how quickly the agent responds to behavioral changes. |
+| Memory Efficiency   | Investigates the effect of memory size on performance.         |
 
 ### Preliminary Experimental Results
 
-Initial simulation results over 1,000 rounds:
+The following are preliminary results from 1,000-round simulation runs.
 
-| Opponent | AI Wins | Opponent Wins | Draws | Win Rate | Expected Payoff |
-|---|---:|---:|---:|---:|---:|
-| Cyclic | 535 | 242 | 223 | 53.5% | +0.293 |
-| Reactive | 336 | 348 | 316 | 33.6% | -0.012 |
+**Cyclic Opponent**
 
-**Initial observations:**
+| Outcome       | Count |
+| ------------- | ----: |
+| AI Wins       |   535 |
+| Opponent Wins |   242 |
+| Draws         |   223 |
 
-- The Adaptive Agent achieved a positive expected payoff against the cyclic opponent.
-- Performance against the reactive opponent was close to an even expected payoff.
-- Different opponent strategies require different adaptation behavior.
+- Win Rate: 53.5%
+- Draw Rate: 22.3%
+- Expected Payoff: +0.293
 
-These are preliminary single-run results, not final statistical conclusions. Further experiments with multiple random seeds, baseline comparisons, and uncertainty estimates are required.
+**Reactive Opponent**
+
+| Outcome       | Count |
+| ------------- | ----: |
+| AI Wins       |   336 |
+| Opponent Wins |   348 |
+| Draws         |   316 |
+
+- Win Rate: 33.6%
+- Draw Rate: 31.6%
+- Expected Payoff: -0.012
+
+### Initial Interpretation
+
+The preliminary results suggest that the current agent performs better against a predictable cyclic strategy than against a reactive opponent.
+
+This highlights an important limitation: recognizing historical patterns does not necessarily guarantee success against an opponent that adapts to the agent's previous actions.
+
+These results are exploratory, not conclusive. Further experiments with repeated trials, controlled random seeds, and baseline comparisons are required before making general performance claims.
+
+### Important Game-Theoretic Consideration
+
+In standard Rock-Paper-Scissors, the uniform mixed strategy is a Nash equilibrium.
+
+Against a truly uniform random opponent, no strategy can guarantee a positive expected payoff over repeated independent rounds.
+
+Therefore, the goal is not to guarantee that the adaptive agent always wins, but to investigate whether it can exploit non-uniform behavior without sacrificing robustness against unpredictable opponents.
 
 ---
 
-## Testing
+## 7. Current Implementation Status
 
-The project includes unit tests for the AI components.
+| Component                              | Status                                        |
+| -------------------------------------- | --------------------------------------------- |
+| Interactive Game UI                    | Implemented                                   |
+| Random AI Baseline                     | Implemented                                   |
+| Webcam Input                           | Implemented                                   |
+| MediaPipe Hand Tracking                | Implemented                                   |
+| Basic Gesture Classification           | Implemented                                   |
+| Bounded Opponent Memory                | Implemented                                   |
+| Frequency Model                        | Implemented                                   |
+| Markov Model                           | Implemented                                   |
+| Game-Theoretic Agent                   | Implemented                                   |
+| Adaptive Agent                         | Implemented                                   |
+| Opponent Simulation                    | Implemented                                   |
+| Preliminary Evaluation                 | Implemented                                   |
+| Unit Tests                             | 12 tests passed in the last recorded test run |
+| Full Adaptive Agent–Camera Integration | In progress                                   |
+| Repeated Statistical Experiments       | Planned                                       |
 
-Current test coverage includes:
-
-- Opponent Memory
-- Frequency Model
-- Markov Model
-- Game Theory Agent
-- Adaptive Agent
-
-Run the tests using:
-
-```bash
-python -m unittest discover -s tests -v
-```
-
-**Current result: 12 tests passed.**
+The project currently has separate working components for computer vision, adaptive decision-making, and simulation. Full integration and end-to-end validation remain important next steps.
 
 ---
 
-## Project Structure
+## 8. Limitations
+
+The current implementation has several limitations:
+
+- The gesture classifier uses simple landmark-position heuristics and may be sensitive to hand orientation and camera conditions.
+- The opponent models rely on a relatively small history window.
+- The Markov model captures only first-order transitions.
+- The prediction combination weights are heuristic.
+- The adaptation confidence is not statistically calibrated.
+- Preliminary simulation results do not yet establish general performance.
+- Synthetic opponents cannot fully represent the diversity of human behavior.
+
+Separating gesture recognition errors from strategic prediction errors is also essential when evaluating the complete system.
+
+---
+
+## 9. Future Work
+
+The project can be extended in several directions.
+
+### Experimental Improvements
+
+- Compare the adaptive agent against Random and simpler adaptive baselines.
+- Repeat experiments across multiple random seeds.
+- Investigate different memory window sizes.
+- Measure prediction accuracy and adaptation speed.
+- Evaluate performance after sudden opponent strategy changes.
+- Report confidence intervals and statistical uncertainty.
+
+### Advanced Opponent Modeling
+
+- Detect changes in opponent behavior using change-point detection.
+- Explore higher-order Markov models.
+- Investigate online learning methods.
+- Compare statistical models with neural-network-based opponent modeling.
+
+### Computer Vision Improvements
+
+- Improve gesture classification using more robust landmark geometry.
+- Evaluate recognition accuracy using labeled test samples.
+- Build a gesture-recognition confusion matrix.
+- Improve real-time interaction and visual feedback.
+
+### Advanced Decision Making
+
+- Investigate Expectimax for probabilistic opponent models.
+- Explore finite-horizon repeated-game formulations.
+- Study the relationship between exploitation, randomization, and strategic robustness.
+
+### Research Documentation
+
+- Develop a reproducible experimental protocol.
+- Document methodology, assumptions, and limitations.
+- Analyze results and compare alternative approaches.
+- Prepare a research report based on experimental evidence.
+
+---
+
+## 10. Technologies
+
+- Python
+- OpenCV
+- MediaPipe
+- NumPy
+- Matplotlib
+- Probability and Statistics
+- Markov Models
+- Game Theory
+- Object-Oriented Programming
+- Unit Testing
+- Git and GitHub
+
+---
+
+## 11. Project Structure
 
 ```text
 Rock-Paper-Scissors-Human-vs-AI/
@@ -240,8 +439,8 @@ Rock-Paper-Scissors-Human-vs-AI/
 │   └── random_agent.py
 │
 ├── game_theory/
-│   ├── payoff_matrix.py
-│   └── nash_equilibrium.py
+│   ├── nash_equilibrium.py
+│   └── payoff_matrix.py
 │
 ├── opponent_model/
 │   ├── memory.py
@@ -264,53 +463,52 @@ Rock-Paper-Scissors-Human-vs-AI/
 ├── main.py
 ├── ui.py
 ├── run_experiment.py
-├── hand_landmarker.task
 └── README.md
 ```
 
 ---
 
-## Technologies Used
+## 12. Running the Project
 
-- Python
-- OpenCV
-- MediaPipe
-- NumPy
-- Object-Oriented Programming
-- Probability and Statistics
-- Markov Chains
-- Game Theory
-- Unit Testing
+Run the interactive game:
 
----
+```bash
+python main.py
+```
 
-## Research Direction
+Run the simulation experiments:
 
-**Research Question:**
+```bash
+python run_experiment.py
+```
 
-Can bounded-memory opponent modeling improve an AI agent's performance against non-uniform human strategies while maintaining robustness against unpredictable opponents?
+Run the unit tests:
 
-Potential future investigations include:
+```bash
+python -m unittest discover -s tests -v
+```
 
-- Comparing different memory window sizes.
-- Comparing frequency-based and Markov-based prediction.
-- Evaluating different hybrid strategy configurations.
-- Comparing Adaptive Agent performance against Random Agent baselines.
-- Measuring adaptation speed and prediction accuracy.
-- Testing robustness against changing opponent strategies.
-
-The long-term goal is to turn an interactive game into a small experimental platform for studying adaptive decision-making in repeated competitive environments.
+Make sure the required dependencies are installed and the MediaPipe hand-landmarker model asset is available in the project directory.
 
 ---
 
-## Future Improvements
+## 13. The Bigger Picture
 
-- Integrate the Adaptive Agent into the real-time webcam game.
-- Improve hand gesture classification under different hand orientations.
-- Add real-time prediction and confidence visualization.
-- Introduce additional opponent models.
-- Run repeated experiments and statistical comparisons.
-- Investigate more advanced sequential prediction methods.
+The project began with a simple question:
+
+**How can I make a computer play Rock-Paper-Scissors?**
+
+It evolved into:
+
+**How can a computer recognize human hand gestures?**
+
+And eventually became a more challenging question:
+
+**How can an intelligent agent learn from an opponent's behavior and make adaptive decisions under uncertainty?**
+
+The game is not the final research objective. It is an experimental environment for investigating opponent modeling, probabilistic prediction, and intelligent decision-making.
+
+The broader goal is to understand how an agent can learn from limited observations, respond to changing behavior, and balance exploitation with strategic robustness.
 
 ---
 
@@ -318,21 +516,9 @@ The long-term goal is to turn an interactive game into a small experimental plat
 
 **Basmala Hussein**
 
-A Future Computer Vision Researcher
+*Aspiring Applied AI Researcher*
 
-Software Industry & Multimedia Student  
-Faculty of Science, Alexandria University
-
-[GitHub](https://github.com/BasmalaHussein12)
-
----
-
-*Built with curiosity, experimentation, and a passion for Computer Vision and Intelligent Systems.*
-
-**Basmala Hussein**  
-*A Future Computer Vision Researcher*
-
-Software Industry & Multimedia Student  
+Software Industry & Multimedia Student
 Faculty of Science, Alexandria University
 
 [GitHub](https://github.com/BasmalaHussein12)
