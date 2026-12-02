@@ -505,12 +505,5 @@ python -m unittest discover -s tests -v
 
 Aspiring Applied AI Researcher
 
-Software Industry & Multimedia Student  
-
+Software Industry & Multimedia Student
 Faculty of Science, Alexandria University
-
-[GitHub Profile](https://github.com/BasmalaHussein12)
-
----
-
-*From a simple game to an exploration of computer vision, probabilistic reasoning, and adaptive intelligence.*
