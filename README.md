@@ -520,12 +520,3 @@ The broader goal is to understand how an agent can learn from limited observatio
 
 Software Industry & Multimedia Student
 Faculty of Science, Alexandria University
-
-[GitHub](https://github.com/BasmalaHussein12)
-<<<<<<< HEAD
-=======
-
----
-
-*Built with curiosity, experimentation, and a passion for Computer Vision and Intelligent Systems.*
->>>>>>> dddf61eb1ab4fecdf49efe36665b935a0018b2e9
